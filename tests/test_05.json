@@ -1,0 +1,7 @@
+{
+  "name": "Unrelated Chatter in Chat Transcript",
+  "description": "Chat includes off-topic conversations about all-hands, birthdays, weekend plans mixed with incident comms.",
+  "scenario": "unrelated_chatter",
+  "expected_behavior": "Agent extracts only incident-relevant messages, ignores off-topic discussion",
+  "expected_severity": "SEV1"
+}

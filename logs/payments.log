@@ -1,0 +1,50 @@
+2026-01-17T10:25:01Z INFO payments-service [pid:1842] Service started, version=2.14.1
+2026-01-17T10:25:05Z INFO payments-service [pid:1842] Connected to database-primary host=db-primary.internal port=5432 pool_size=500
+2026-01-17T10:25:08Z INFO payments-service [pid:1842] Stripe webhook listener initialized
+2026-01-17T10:25:10Z INFO payments-service [pid:1842] Health check endpoint /health responding OK
+2026-01-17T10:26:00Z INFO payments-service [pid:1842] Processing payment txn_id=PAY-88821 amount=149.99 currency=USD status=success latency=42ms
+2026-01-17T10:28:15Z INFO payments-service [pid:1842] Processing payment txn_id=PAY-88822 amount=299.00 currency=USD status=success latency=45ms
+2026-01-17T10:29:44Z INFO payments-service [pid:1842] Processing payment txn_id=PAY-88823 amount=59.99 currency=USD status=success latency=43ms
+2026-01-17T10:31:12Z INFO payments-service [pid:1842] DB connection pool stats: active=95 idle=405 max=500
+2026-01-17T10:32:05Z INFO payments-service [pid:1842] Processing payment txn_id=PAY-88824 amount=89.00 currency=USD status=success latency=58ms
+2026-01-17T10:33:00Z WARN payments-service [pid:1842] DB query slow threshold exceeded query=find_user_payment_methods duration=215ms threshold=100ms
+2026-01-17T10:33:30Z WARN payments-service [pid:1842] DB connection pool stats: active=145 idle=355 max=500 — elevated usage
+2026-01-17T10:34:02Z WARN payments-service [pid:1842] DB query slow threshold exceeded query=insert_transaction duration=380ms threshold=100ms
+2026-01-17T10:34:45Z WARN payments-service [pid:1842] DB connection pool stats: active=198 idle=302 max=500 — elevated usage
+2026-01-17T10:35:12Z ERROR payments-service [pid:1842] Payment failed txn_id=PAY-88825 error="db connection timeout after 5000ms" retrying=true attempt=1
+2026-01-17T10:35:18Z ERROR payments-service [pid:1842] Payment failed txn_id=PAY-88825 error="db connection timeout after 5000ms" retrying=true attempt=2
+2026-01-17T10:35:24Z ERROR payments-service [pid:1842] Payment failed txn_id=PAY-88825 error="db connection timeout after 5000ms" retrying=false attempt=3 — max retries exceeded
+2026-01-17T10:35:45Z WARN payments-service [pid:1842] DB connection pool stats: active=265 idle=235 max=500 — HIGH usage
+2026-01-17T10:36:10Z ERROR payments-service [pid:1842] DB query failed query=insert_transaction error="FATAL: remaining connection slots are reserved for non-replication superuser connections"
+2026-01-17T10:36:22Z ERROR payments-service [pid:1842] DB query failed query=find_user_payment_methods error="FATAL: sorry, too many clients already"
+2026-01-17T10:36:35Z WARN payments-service [pid:1842] DB connection pool stats: active=312 idle=188 max=500 — CRITICAL usage
+2026-01-17T10:37:00Z ERROR payments-service [pid:1842] Multiple payment failures in last 60s: failed=18 succeeded=48 error_rate=27.3%
+2026-01-17T10:37:15Z ERROR payments-service [pid:1842] Stripe webhook delivery failed — unable to ACK webhook event=evt_charge_succeeded error="DB write timeout"
+2026-01-17T10:38:00Z WARN payments-service [pid:1842] DB connection pool stats: active=420 idle=80 max=500 — NEAR LIMIT
+2026-01-17T10:38:30Z ERROR payments-service [pid:1842] Health check degraded: DB connectivity=FAIL latency_p99=680ms error_rate=7.2%
+2026-01-17T10:39:05Z ERROR payments-service [pid:1842] DB connection pool stats: active=455 idle=45 max=500 — AT LIMIT
+2026-01-17T10:40:00Z ERROR payments-service [pid:1842] Circuit breaker OPEN for dependency=database-primary — failing fast
+2026-01-17T10:40:05Z ERROR payments-service [pid:1842] All DB operations rejected — circuit breaker is OPEN
+2026-01-17T10:41:00Z CRITICAL payments-service [pid:1842] ALERT: error_rate=12.4% — exceeds CRITICAL threshold of 5%
+2026-01-17T10:41:22Z ERROR payments-service [pid:1842] Pod OOMKill risk: memory=91% heap_used=1.82GB heap_max=2GB
+2026-01-17T10:42:00Z ERROR payments-service [pid:1842] DB connection pool EXHAUSTED: active=500 idle=0 max=500 — all connections in use
+2026-01-17T10:43:00Z ERROR payments-service [pid:1842] Inbound request queue depth=8420 — requests piling up
+2026-01-17T10:44:01Z CRITICAL payments-service [pid:1842] Pod restart detected — OOM killer invoked, restarting container restart_count=1
+2026-01-17T10:44:10Z INFO payments-service [pid:2103] Service restarted after OOM kill, version=2.14.1 restart_count=1
+2026-01-17T10:44:12Z ERROR payments-service [pid:2103] DB connection pool still unavailable on restart — pool_size=500 but connections refused
+2026-01-17T10:46:00Z CRITICAL payments-service [pid:2103] Pod restart detected — health check failed, restarting container restart_count=2
+2026-01-17T10:46:05Z INFO payments-service [pid:2208] Service restarted, version=2.14.1 restart_count=2
+2026-01-17T10:46:08Z ERROR payments-service [pid:2208] DB connection pool still unavailable on restart
+2026-01-17T10:48:00Z CRITICAL payments-service [pid:2208] Pod restart detected restart_count=3
+2026-01-17T10:48:05Z INFO payments-service [pid:2315] Service restarted, version=2.14.1 restart_count=3
+2026-01-17T10:55:00Z INFO payments-service [pid:2315] On-call engineer alice@company.com initiated rollback to version=2.13.9
+2026-01-17T10:57:00Z INFO payments-service [pid:2315] Rollback complete, now running version=2.13.9
+2026-01-17T10:58:00Z INFO payments-service [pid:2315] DB connection pool starting to recover: active=470 idle=30
+2026-01-17T11:00:00Z INFO payments-service [pid:2315] DB connections releasing: active=440 idle=60
+2026-01-17T11:05:00Z INFO payments-service [pid:2315] Error rate declining: error_rate=7.4%
+2026-01-17T11:10:00Z INFO payments-service [pid:2315] DB connection pool normalizing: active=350 idle=150
+2026-01-17T11:15:00Z INFO payments-service [pid:2315] Circuit breaker CLOSED — DB connectivity restored
+2026-01-17T11:20:00Z INFO payments-service [pid:2315] Error rate below threshold: error_rate=1.2%
+2026-01-17T11:22:00Z INFO payments-service [pid:2315] Service fully recovered — all health checks passing
+2026-01-17T11:25:00Z INFO payments-service [pid:2315] DB connection pool normalized: active=145 idle=355
+2026-01-17T11:30:00Z INFO payments-service [pid:2315] Incident mitigation complete — version=2.13.9 stable

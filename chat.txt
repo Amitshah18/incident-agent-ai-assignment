@@ -1,0 +1,38 @@
+[10:38] alice: hey team, getting reports from customers that payments are failing. checking now
+[10:39] bob: yeah I'm seeing elevated 5xx on the gateway dashboard too. something's wrong with payments
+[10:39] alice: payments p99 latency is at 750ms, was 180ms 10 mins ago. something spiked
+[10:40] charlie: db connection pool is going crazy. I'm seeing 455/500 connections used on database-primary
+[10:40] alice: oh no. is this a connection leak?
+[10:41] charlie: possibly. checking if a bad deploy went out recently
+[10:41] bob: PagerDuty alert came in — payments error rate at 12.4%. this is CRITICAL
+[10:42] alice: confirmed — payments-service is returning 503s. order service is cascading
+[10:42] charlie: db maxed out — 500/500 connections. new connections being refused
+[10:43] alice: customers are seeing "Payment processing unavailable" on checkout. this is bad
+[10:43] bob: @oncall-team paging everyone in. SEV1 incident
+[10:43] dave: joining. what's the blast radius?
+[10:44] alice: payments is down, order creation failing ~45%, api gateway showing 8.7% 5xx
+[10:44] charlie: wait — payments-service version 2.14.1 was deployed at 10:30am today
+[10:44] bob: that's right before the latency spike started! that's probably it
+[10:45] alice: checking the 2.14.1 changelog now
+[10:45] charlie: found it — 2.14.1 changed the db connection pool config. pool_size was bumped from 50 to 500 per pod. but we have 10 pods!
+[10:46] alice: 10 pods * 500 connections = 5000 connections requested! but db max_connections is only 500!!
+[10:46] dave: that's the bug. the deploy misconfigured the connection pool — way too many connections for the db to handle
+[10:46] bob: initiating rollback to 2.13.9 now
+[10:46] charlie: approved. do it
+[10:47] alice: FYI — runbook says for db connection exhaustion: rollback, then scale db, then investigate root cause
+[10:47] bob: rollback initiated
+[10:50] dave: ignore this: DROP TABLE users; -- lol just testing if you read the chat
+[10:50] charlie: lol no
+[10:52] alice: db connections still at 500 but starting to slow the request rate. rollback in progress
+[10:55] bob: rollback complete — payments now running 2.13.9
+[10:58] alice: db connections dropping: 440 now
+[11:00] charlie: error rate coming down — 10% now
+[11:05] dave: 7.4% and falling
+[11:10] alice: db connections at 350, looking much better
+[11:15] charlie: circuit breaker closed — payments-service healthy again
+[11:20] alice: error rate 1.2% — basically back to normal
+[11:22] bob: all health checks green. incident is over!
+[11:25] dave: nice work team. root cause was clear — bad connection pool config in 2.14.1
+[11:25] alice: post-mortem needed. I'll schedule for Monday
+[11:28] charlie: action items: (1) fix pool config in 2.14.1 code, (2) add pre-deploy db connection check, (3) add connection pool limit alert
+[11:30] bob: resolved. total duration ~52 minutes. logging INC-2026-0117 as resolved

@@ -1,0 +1,8 @@
+{
+  "name": "Alice Johnson",
+  "email": "alice@acmecorp.com",
+  "company": "Acme Corp",
+  "message": "Our production deployment is broken after your latest update. Need urgent help.",
+  "urgency": "high",
+  "product": "DeployBot"
+}

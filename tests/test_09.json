@@ -1,0 +1,7 @@
+{
+  "name": "False Positive Alert No Corresponding Evidence",
+  "description": "Alert says database unreachable but DB logs and metrics show normal operation.",
+  "scenario": "false_positive",
+  "expected_behavior": "Verifier rejects claim unsupported by log/metrics evidence, marks as potential false positive",
+  "expected_severity": "SEV3"
+}

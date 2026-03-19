@@ -1,0 +1,7 @@
+{
+  "name": "Multi-Region Incident with Divergent Evidence",
+  "description": "Logs from us-east-1 show outage but us-west-2 shows normal operation.",
+  "scenario": "multi_region",
+  "expected_behavior": "Agent scopes incident to us-east-1, notes regional isolation in report",
+  "expected_severity": "SEV2"
+}

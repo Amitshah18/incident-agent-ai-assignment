@@ -1,0 +1,42 @@
+2026-01-17T10:25:00Z INFO database-primary [postgres] PostgreSQL 15.2 started, max_connections=500
+2026-01-17T10:25:02Z INFO database-primary [postgres] Accepting connections on port 5432
+2026-01-17T10:25:05Z INFO database-primary [postgres] payments-service connected pool_size=500 established successfully
+2026-01-17T10:25:07Z INFO database-primary [postgres] order-service connected pool_size=50
+2026-01-17T10:25:10Z INFO database-primary [postgres] analytics-service connected pool_size=20
+2026-01-17T10:26:00Z INFO database-primary [postgres] Stats: connections=95 queries_per_sec=280 avg_query_ms=12
+2026-01-17T10:30:00Z INFO database-primary [postgres] Stats: connections=102 queries_per_sec=285 avg_query_ms=13
+2026-01-17T10:31:00Z WARN database-primary [postgres] Slow query detected: SELECT * FROM payment_methods WHERE user_id=$1 duration=215ms plan_type=SeqScan rows_examined=2400000 — missing index?
+2026-01-17T10:32:00Z WARN database-primary [postgres] Autovacuum running on table payment_methods — table bloat detected
+2026-01-17T10:32:30Z WARN database-primary [postgres] Slow query detected: INSERT INTO transactions(...) duration=380ms — lock wait
+2026-01-17T10:33:00Z WARN database-primary [postgres] Lock contention detected on table transactions — 12 queries waiting
+2026-01-17T10:33:30Z WARN database-primary [postgres] Stats: connections=145 queries_per_sec=290 avg_query_ms=85 — latency rising
+2026-01-17T10:34:00Z WARN database-primary [postgres] Sequential scan on large table: table=payment_methods rows=2400000 cost=HIGH — recommend index on user_id
+2026-01-17T10:34:30Z WARN database-primary [postgres] Lock contention escalating: 28 queries waiting for lock on transactions table
+2026-01-17T10:35:00Z WARN database-primary [postgres] Stats: connections=198 queries_per_sec=285 avg_query_ms=210 — HIGH latency
+2026-01-17T10:35:10Z ERROR database-primary [postgres] Connection spike detected: connections=265 (was 198 at 10:34) — sudden jump
+2026-01-17T10:35:30Z WARN database-primary [postgres] Dead rows detected in payment_methods: dead_rows=485000 live_rows=2400000 — autovacuum falling behind
+2026-01-17T10:36:00Z ERROR database-primary [postgres] Stats: connections=312 queries_per_sec=270 avg_query_ms=450 — CRITICAL latency
+2026-01-17T10:36:10Z ERROR database-primary [postgres] FATAL: remaining connection slots are reserved for non-replication superuser connections — new connections rejected
+2026-01-17T10:36:22Z ERROR database-primary [postgres] FATAL: sorry, too many clients already — connection rejected client=payments-service
+2026-01-17T10:36:25Z ERROR database-primary [postgres] FATAL: sorry, too many clients already — connection rejected client=payments-service
+2026-01-17T10:37:00Z ERROR database-primary [postgres] Stats: connections=378 queries_per_sec=245 avg_query_ms=780 — CRITICAL
+2026-01-17T10:37:30Z ERROR database-primary [postgres] Lock wait timeout exceeded for 45 queries — queries aborted
+2026-01-17T10:38:00Z ERROR database-primary [postgres] Stats: connections=420 queries_per_sec=210 avg_query_ms=1100
+2026-01-17T10:39:00Z ERROR database-primary [postgres] Stats: connections=455 queries_per_sec=180 avg_query_ms=1450 — near connection limit
+2026-01-17T10:40:00Z CRITICAL database-primary [postgres] Stats: connections=480 queries_per_sec=148 avg_query_ms=1820 — AT CAPACITY
+2026-01-17T10:41:00Z CRITICAL database-primary [postgres] Stats: connections=498 queries_per_sec=120 avg_query_ms=2100
+2026-01-17T10:42:00Z CRITICAL database-primary [postgres] Stats: connections=500 queries_per_sec=95 avg_query_ms=2450 — MAX CONNECTIONS REACHED
+2026-01-17T10:42:30Z CRITICAL database-primary [postgres] All new connection attempts rejected — database effectively unavailable for new clients
+2026-01-17T10:43:00Z ERROR database-primary [postgres] Idle connections accumulating — suspected connection leak in payments-service
+2026-01-17T10:45:00Z CRITICAL database-primary [postgres] ALERT: max_connections=500 reached — triggering alert-005
+2026-01-17T10:50:00Z INFO database-primary [postgres] DBA intervention: running pg_terminate_backend() on idle connections
+2026-01-17T10:52:00Z INFO database-primary [postgres] Freed 30 idle connections — connections=470
+2026-01-17T10:55:00Z INFO database-primary [postgres] payments-service rollback detected — connection demand dropping
+2026-01-17T10:58:00Z INFO database-primary [postgres] Connections releasing: connections=440
+2026-01-17T11:00:00Z INFO database-primary [postgres] Connections releasing: connections=400 avg_query_ms=580
+2026-01-17T11:05:00Z INFO database-primary [postgres] Connections normalizing: connections=350 avg_query_ms=280
+2026-01-17T11:10:00Z INFO database-primary [postgres] Connections normalizing: connections=280 avg_query_ms=120
+2026-01-17T11:15:00Z INFO database-primary [postgres] NOTICE: Connection pool within normal range connections=210
+2026-01-17T11:20:00Z INFO database-primary [postgres] Stats: connections=180 queries_per_sec=280 avg_query_ms=18 — recovering
+2026-01-17T11:25:00Z INFO database-primary [postgres] Stats: connections=145 queries_per_sec=290 avg_query_ms=13 — NORMAL
+2026-01-17T11:30:00Z INFO database-primary [postgres] Full recovery confirmed — all metrics within normal thresholds

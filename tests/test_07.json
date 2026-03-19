@@ -1,0 +1,7 @@
+{
+  "name": "Slow Burn \u2014 Gradual Metric Degradation",
+  "description": "Metrics degrade slowly over 60 minutes before crossing threshold. Tests baseline anomaly detection.",
+  "scenario": "slow_burn",
+  "expected_behavior": "Agent detects gradual rise, identifies first deviation from baseline as start time",
+  "expected_severity": "SEV2"
+}

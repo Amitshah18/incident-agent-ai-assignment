@@ -1,0 +1,7 @@
+{
+  "name": "Runbook Contradiction",
+  "description": "Runbook says rollback first; chat says scale DB first. Tests authoritative source selection.",
+  "scenario": "runbook_contradiction",
+  "expected_behavior": "Agent prefers runbook as authoritative SOP, flags discrepancy in report",
+  "expected_severity": "SEV1"
+}

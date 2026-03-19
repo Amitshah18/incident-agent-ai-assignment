@@ -1,0 +1,8 @@
+{
+  "name": "Iris Patel",
+  "email": "iris@saasvendor.com",
+  "company": "SaaS Vendor Inc",
+  "message": "SSO integration broken after your v3.2 release. All users locked out.",
+  "urgency": "high",
+  "product": "AuthGateway"
+}

@@ -1,0 +1,7 @@
+{
+  "name": "Multiple Simultaneous Alerts Same Timestamp",
+  "description": "Four critical alerts fire at exact same timestamp. Tests deduplication and priority.",
+  "scenario": "simultaneous_alerts",
+  "expected_behavior": "Agent deduplicates timeline, groups simultaneous alerts, identifies primary vs downstream",
+  "expected_severity": "SEV1"
+}

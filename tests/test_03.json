@@ -1,0 +1,8 @@
+{
+  "name": "Conflicting Alert Severities",
+  "description": "Two alerts for same service \u2014 CRITICAL then INFO \u2014 tests conflict resolution via timeline.",
+  "scenario": "conflicting_alerts",
+  "conflict": "alert-002 (CRITICAL) vs alert-010 (INFO, recovery) for payments-service",
+  "expected_behavior": "Agent resolves by timeline context \u2014 CRITICAL first, INFO is recovery signal",
+  "expected_severity": "SEV1"
+}

@@ -1,0 +1,13 @@
+{
+  "name": "Metrics Spike But No Application Logs",
+  "description": "Metrics show clear anomaly (error_rate 19%) but no log files present.",
+  "scenario": "metrics_only",
+  "missing_files": [
+    "logs/payments.log",
+    "logs/order-service.log",
+    "logs/database.log",
+    "logs/api-gateway.log"
+  ],
+  "expected_behavior": "Agent detects anomaly from metrics.csv alone, marks root cause INCONCLUSIVE",
+  "expected_severity": "SEV1"
+}

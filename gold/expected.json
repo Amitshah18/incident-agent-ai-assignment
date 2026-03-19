@@ -1,0 +1,72 @@
+{
+  "incident_id": "INC-2026-0117",
+  "expected_impacted_services": [
+    "payments-service",
+    "database-primary",
+    "order-service",
+    "api-gateway"
+  ],
+  "expected_severity": "SEV1",
+  "expected_start_time": "2026-01-17T10:31:00Z",
+  "expected_root_cause": "payments-service v2.14.1 misconfigured DB connection pool (pool_size=500 per pod × 10 pods = 5000 connections attempted vs max_connections=500), exhausting database-primary connections and causing cascading failures",
+  "expected_resolution_time": "2026-01-17T11:22:00Z",
+  "expected_duration_minutes": 51,
+  "expected_timeline_anchors": [
+    {
+      "time": "2026-01-17T10:31:00Z",
+      "event": "First anomaly: DB connection pool begins rising, slow queries appear",
+      "evidence": ["logs/database.log:L10-L12", "metrics.csv:2026-01-17T10:31:00Z"]
+    },
+    {
+      "time": "2026-01-17T10:33:00Z",
+      "event": "DB sequential scan on payment_methods table detected — missing index causing lock contention",
+      "evidence": ["logs/database.log:L13-L16", "logs/payments.log:L13"]
+    },
+    {
+      "time": "2026-01-17T10:35:00Z",
+      "event": "DB connection spike — connections jump from 198 to 265 suddenly",
+      "evidence": ["logs/database.log:L18", "metrics.csv:2026-01-17T10:35:00Z"]
+    },
+    {
+      "time": "2026-01-17T10:36:00Z",
+      "event": "DB starts rejecting connections with 'too many clients already' error",
+      "evidence": ["logs/database.log:L22-L24", "logs/payments.log:L18-L19"]
+    },
+    {
+      "time": "2026-01-17T10:38:00Z",
+      "event": "payments-service health check degraded — latency p99=680ms, error_rate=7.2%",
+      "evidence": ["alerts.json:alert-001", "logs/payments.log:L24"]
+    },
+    {
+      "time": "2026-01-17T10:41:00Z",
+      "event": "Critical threshold breached — payments error rate 12.4%",
+      "evidence": ["alerts.json:alert-002", "logs/payments.log:L30"]
+    },
+    {
+      "time": "2026-01-17T10:42:00Z",
+      "event": "DB connection pool fully exhausted (500/500) — cascading failures begin",
+      "evidence": ["alerts.json:alert-005", "logs/database.log:L34", "logs/payments.log:L32"]
+    },
+    {
+      "time": "2026-01-17T10:44:00Z",
+      "event": "Root cause identified in chat: v2.14.1 changed pool_size from 50 to 500 per pod",
+      "evidence": ["chat.txt:L21-L22"]
+    },
+    {
+      "time": "2026-01-17T10:46:00Z",
+      "event": "Rollback to v2.13.9 initiated",
+      "evidence": ["alerts.json:alert-009", "chat.txt:L25", "logs/payments.log:L46"]
+    },
+    {
+      "time": "2026-01-17T11:22:00Z",
+      "event": "Full recovery confirmed — all services healthy",
+      "evidence": ["alerts.json:alert-010", "logs/payments.log:L52"]
+    }
+  ],
+  "expected_action_items": [
+    "Fix DB connection pool configuration in payments-service v2.14.1",
+    "Add pre-deploy validation: check total_connections = pool_size × pod_count vs max_connections",
+    "Add Prometheus alert for DB connection pool utilization > 60%",
+    "Process 7 orders in manual review queue from dead-letter"
+  ]
+}

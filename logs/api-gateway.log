@@ -1,0 +1,24 @@
+2026-01-17T10:25:00Z INFO api-gateway [nginx] Gateway started, version=1.21.6
+2026-01-17T10:25:05Z INFO api-gateway [nginx] Upstream payments-service: UP (health check OK)
+2026-01-17T10:25:06Z INFO api-gateway [nginx] Upstream order-service: UP (health check OK)
+2026-01-17T10:25:07Z INFO api-gateway [nginx] Upstream notification-service: UP (health check OK)
+2026-01-17T10:26:00Z INFO api-gateway [nginx] Traffic stats: rps=850 2xx=99.9% 4xx=0.05% 5xx=0.05%
+2026-01-17T10:30:00Z INFO api-gateway [nginx] Traffic stats: rps=845 2xx=99.8% 4xx=0.1% 5xx=0.1%
+2026-01-17T10:35:00Z WARN api-gateway [nginx] Upstream payments-service latency elevated: avg=280ms p99=410ms
+2026-01-17T10:37:00Z WARN api-gateway [nginx] 5xx rate rising: 5xx=2.1% in last 60s
+2026-01-17T10:38:00Z WARN api-gateway [nginx] Upstream payments-service health check degraded: consecutive_failures=2
+2026-01-17T10:39:00Z ERROR api-gateway [nginx] Upstream payments-service health check FAILING: consecutive_failures=5
+2026-01-17T10:40:00Z ERROR api-gateway [nginx] 5xx rate: 4.8% — threshold breached
+2026-01-17T10:41:00Z ERROR api-gateway [nginx] Upstream payments-service marked UNHEALTHY — reducing traffic weight
+2026-01-17T10:42:00Z ERROR api-gateway [nginx] POST /api/v1/orders -> 503 (upstream payments-service unavailable) client_ip=203.0.113.42
+2026-01-17T10:42:05Z ERROR api-gateway [nginx] POST /api/v1/orders -> 503 (upstream payments-service unavailable) client_ip=198.51.100.10
+2026-01-17T10:42:10Z ERROR api-gateway [nginx] POST /api/v1/payments -> 503 (upstream payments-service unavailable) client_ip=192.0.2.55
+2026-01-17T10:43:00Z ERROR api-gateway [nginx] Traffic stats: rps=760 2xx=91.3% 5xx=8.7%
+2026-01-17T10:45:00Z ERROR api-gateway [nginx] 5xx rate: 7.2% — mass customer impact
+2026-01-17T10:52:00Z ERROR api-gateway [nginx] Peak 5xx: 8.7% — highest in last 90 days
+2026-01-17T11:00:00Z WARN api-gateway [nginx] 5xx rate declining: 5xx=6.2%
+2026-01-17T11:10:00Z WARN api-gateway [nginx] 5xx rate declining: 5xx=3.5%
+2026-01-17T11:15:00Z INFO api-gateway [nginx] Upstream payments-service health check PASSING
+2026-01-17T11:20:00Z INFO api-gateway [nginx] 5xx rate back to normal: 5xx=0.8%
+2026-01-17T11:25:00Z INFO api-gateway [nginx] Upstream payments-service restored to full traffic weight
+2026-01-17T11:30:00Z INFO api-gateway [nginx] Traffic stats: rps=845 2xx=99.9% 5xx=0.1% — NORMAL

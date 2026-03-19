@@ -1,0 +1,122 @@
+[
+  {
+    "id": "alert-001",
+    "timestamp": "2026-01-17T10:38:00Z",
+    "severity": "WARNING",
+    "service": "payments-service",
+    "message": "Latency p99 exceeded 500ms threshold",
+    "value": 612,
+    "threshold": 500,
+    "unit": "ms"
+  },
+  {
+    "id": "alert-002",
+    "timestamp": "2026-01-17T10:41:00Z",
+    "severity": "CRITICAL",
+    "service": "payments-service",
+    "message": "Error rate exceeded 5% threshold — currently 12.4%",
+    "value": 12.4,
+    "threshold": 5,
+    "unit": "%"
+  },
+  {
+    "id": "alert-003",
+    "timestamp": "2026-01-17T10:42:00Z",
+    "severity": "CRITICAL",
+    "service": "order-service",
+    "message": "Upstream dependency payments-service returning 503 errors",
+    "value": 503,
+    "threshold": null,
+    "unit": "HTTP status"
+  },
+  {
+    "id": "alert-004",
+    "timestamp": "2026-01-17T10:43:00Z",
+    "severity": "WARNING",
+    "service": "api-gateway",
+    "message": "5xx response rate spiked to 8.7%",
+    "value": 8.7,
+    "threshold": 2,
+    "unit": "%"
+  },
+  {
+    "id": "alert-005",
+    "timestamp": "2026-01-17T10:45:00Z",
+    "severity": "CRITICAL",
+    "service": "database-primary",
+    "message": "Connection pool exhausted — max_connections reached",
+    "value": 500,
+    "threshold": 500,
+    "unit": "connections"
+  },
+  {
+    "id": "alert-006",
+    "timestamp": "2026-01-17T10:46:00Z",
+    "severity": "CRITICAL",
+    "service": "payments-service",
+    "message": "Health check failing — pod restarts detected (3 in last 5 minutes)",
+    "value": 3,
+    "threshold": 1,
+    "unit": "restarts"
+  },
+  {
+    "id": "alert-007",
+    "timestamp": "2026-01-17T10:50:00Z",
+    "severity": "WARNING",
+    "service": "notification-service",
+    "message": "Email delivery queue depth growing — 1200 pending",
+    "value": 1200,
+    "threshold": 500,
+    "unit": "queue_depth"
+  },
+  {
+    "id": "alert-008",
+    "timestamp": "2026-01-17T10:52:00Z",
+    "severity": "CRITICAL",
+    "service": "order-service",
+    "message": "Order creation failure rate 45% — customers unable to checkout",
+    "value": 45,
+    "threshold": 1,
+    "unit": "%"
+  },
+  {
+    "id": "alert-009",
+    "timestamp": "2026-01-17T11:05:00Z",
+    "severity": "INFO",
+    "service": "payments-service",
+    "message": "Deployment rollback initiated by on-call engineer",
+    "value": null,
+    "threshold": null,
+    "unit": null
+  },
+  {
+    "id": "alert-010",
+    "timestamp": "2026-01-17T11:22:00Z",
+    "severity": "INFO",
+    "service": "payments-service",
+    "message": "Error rate returning to normal — currently 1.2%",
+    "value": 1.2,
+    "threshold": 5,
+    "unit": "%"
+  },
+  {
+    "id": "alert-011",
+    "timestamp": "2026-01-17T11:25:00Z",
+    "severity": "INFO",
+    "service": "database-primary",
+    "message": "Connection pool utilization normalized — 210/500",
+    "value": 210,
+    "threshold": 500,
+    "unit": "connections"
+  },
+  {
+    "id": "alert-012",
+    "timestamp": "2026-01-17T11:30:00Z",
+    "severity": "INFO",
+    "service": "order-service",
+    "message": "Order creation success rate restored to 99.1%",
+    "value": 99.1,
+    "threshold": 99,
+    "unit": "%"
+  }
+]

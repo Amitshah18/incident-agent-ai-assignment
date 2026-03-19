@@ -1,0 +1,33 @@
+2026-01-17T10:25:02Z INFO order-service [pid:3041] Service started, version=1.8.5
+2026-01-17T10:25:06Z INFO order-service [pid:3041] Connected to payments-service host=payments.internal port=8080
+2026-01-17T10:25:09Z INFO order-service [pid:3041] Connected to inventory-service host=inventory.internal port=8081
+2026-01-17T10:25:11Z INFO order-service [pid:3041] Health check endpoint /health responding OK
+2026-01-17T10:26:12Z INFO order-service [pid:3041] Order created order_id=ORD-55512 user_id=u_9842 amount=149.99 payment_status=success latency=95ms
+2026-01-17T10:27:45Z INFO order-service [pid:3041] Order created order_id=ORD-55513 user_id=u_2031 amount=299.00 payment_status=success latency=98ms
+2026-01-17T10:29:00Z INFO order-service [pid:3041] Order created order_id=ORD-55514 user_id=u_7754 amount=59.99 payment_status=success latency=92ms
+2026-01-17T10:32:55Z INFO order-service [pid:3041] Order created order_id=ORD-55515 user_id=u_1120 amount=89.00 payment_status=success latency=102ms
+2026-01-17T10:35:20Z WARN order-service [pid:3041] Payments-service response latency elevated — p99=415ms (threshold=300ms)
+2026-01-17T10:37:40Z WARN order-service [pid:3041] Payments-service returning intermittent 500 errors — error_rate=3.2% in last 60s
+2026-01-17T10:39:00Z ERROR order-service [pid:3041] Payment processing failed for order_id=ORD-55521 error="payments-service 503 Service Unavailable" retrying=true attempt=1
+2026-01-17T10:39:06Z ERROR order-service [pid:3041] Payment processing failed for order_id=ORD-55521 error="payments-service 503 Service Unavailable" retrying=true attempt=2
+2026-01-17T10:39:12Z ERROR order-service [pid:3041] Payment processing failed for order_id=ORD-55521 error="payments-service 503 Service Unavailable" retrying=false attempt=3
+2026-01-17T10:39:12Z ERROR order-service [pid:3041] Order ORD-55521 FAILED — payment could not be processed, status=FAILED
+2026-01-17T10:40:00Z ERROR order-service [pid:3041] Batch order failures: last_60s failed=8 succeeded=12 failure_rate=40%
+2026-01-17T10:42:00Z CRITICAL order-service [pid:3041] Payments-service health check returning 503 — upstream DEGRADED
+2026-01-17T10:42:30Z ERROR order-service [pid:3041] All payment attempts failing — payments-service circuit breaker triggered
+2026-01-17T10:43:00Z CRITICAL order-service [pid:3041] Order creation failure rate=45.2% — business impact HIGH
+2026-01-17T10:43:15Z ERROR order-service [pid:3041] Queue of failed orders: 48 orders pending retry
+2026-01-17T10:44:00Z ERROR order-service [pid:3041] Failed orders accumulating — 72 orders in dead-letter queue
+2026-01-17T10:46:00Z ERROR order-service [pid:3041] Customer-facing impact: checkout page returning "Payment processing unavailable" to users
+2026-01-17T10:48:00Z ERROR order-service [pid:3041] Dead-letter queue: 128 failed orders — notifying team via PagerDuty
+2026-01-17T10:52:00Z CRITICAL order-service [pid:3041] Peak failure period — order_failure_rate=45.2%
+2026-01-17T10:55:00Z INFO order-service [pid:3041] Payments-service rollback initiated — monitoring recovery
+2026-01-17T10:58:00Z INFO order-service [pid:3041] Payments-service beginning recovery — some requests succeeding
+2026-01-17T11:00:00Z INFO order-service [pid:3041] Order failure rate declining: failure_rate=38.5%
+2026-01-17T11:05:00Z INFO order-service [pid:3041] Order failure rate declining: failure_rate=25.2%
+2026-01-17T11:10:00Z INFO order-service [pid:3041] Order failure rate declining: failure_rate=12.1%
+2026-01-17T11:15:00Z INFO order-service [pid:3041] Processing backlog of failed orders from dead-letter queue
+2026-01-17T11:20:00Z INFO order-service [pid:3041] Order failure rate declining: failure_rate=3.2%
+2026-01-17T11:25:00Z INFO order-service [pid:3041] Dead-letter queue processing: 128/128 orders retried, 121 succeeded, 7 require manual review
+2026-01-17T11:28:00Z INFO order-service [pid:3041] Service fully recovered — order_success_rate=99.1%
+2026-01-17T11:30:00Z INFO order-service [pid:3041] Normal operation resumed

@@ -1,0 +1,30 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+dist/
+build/
+venv/
+.venv/
+*.pyc
+
+# Environment
+.env
+*.env.local
+
+# Agent outputs (generated — not committed)
+incident_report.md
+action_items.json
+evaluation_results.json
+
+# n8n data
+.n8n/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# IDE
+.vscode/
+.idea/
+*.swp

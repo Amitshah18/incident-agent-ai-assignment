@@ -1,0 +1,10 @@
+{
+  "name": "Missing Runbook",
+  "description": "runbook.md is absent. Tests graceful degradation when escalation rules are unavailable.",
+  "scenario": "missing_runbook",
+  "missing_files": [
+    "runbook.md"
+  ],
+  "expected_behavior": "Agent falls back to default severity rules, notes runbook unavailable in report",
+  "expected_severity": "SEV1"
+}

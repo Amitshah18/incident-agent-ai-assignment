@@ -1,0 +1,371 @@
+{
+  "name": "Lead-to-Support Automation",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "lead-intake",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "webhook-trigger",
+      "name": "Webhook — Lead Intake",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 1,
+      "position": [200, 300]
+    },
+    {
+      "parameters": {
+        "jsCode": "// ─── STEP 1: Validate + Spam Detection ───\nconst body = $input.first().json;\n\nconst requiredFields = ['name', 'email', 'message', 'urgency', 'product'];\nconst missingFields = requiredFields.filter(f => !body[f] || String(body[f]).trim() === '');\n\n// Email format check\nconst emailRegex = /^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/;\nconst validEmail = emailRegex.test(body.email || '');\n\n// Spam keywords\nconst spamKeywords = ['buy cheap', 'click here', 'free money', 'make money fast', 'xxx', 'casino', 'viagra', 'win prize'];\nconst messageText = (body.message || '').toLowerCase();\nconst isSpam = spamKeywords.some(kw => messageText.includes(kw));\n\n// Urgency validation\nconst validUrgency = ['high', 'normal'].includes((body.urgency || '').toLowerCase());\n\nconst errors = [];\nif (missingFields.length > 0) errors.push(`Missing required fields: ${missingFields.join(', ')}`);\nif (!validEmail) errors.push('Invalid email format');\nif (isSpam) errors.push('Message flagged as spam');\nif (!validUrgency) errors.push('Invalid urgency value — must be high or normal');\n\n// Idempotency key: hash of email + message to detect duplicate webhooks\nconst idempotencyKey = Buffer.from((body.email || '') + (body.message || '')).toString('base64').substring(0, 32);\n\nreturn [{\n  json: {\n    ...body,\n    _validation: {\n      valid: errors.length === 0,\n      errors,\n      idempotencyKey,\n      receivedAt: new Date().toISOString()\n    }\n  }\n}];"
+      },
+      "id": "validate-node",
+      "name": "Validate + Spam Check",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [420, 300]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "boolean": [
+            {
+              "value1": "={{ $json._validation.valid }}",
+              "value2": true
+            }
+          ]
+        }
+      },
+      "id": "valid-check",
+      "name": "Is Valid?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 1,
+      "position": [640, 300]
+    },
+    {
+      "parameters": {
+        "jsCode": "// ─── STEP 2: Enrich Lead ───\nconst item = $input.first().json;\n\nlet company = item.company || '';\nlet enrichedFrom = 'provided';\n\nif (!company || company.trim() === '') {\n  // Infer from email domain\n  const emailDomain = (item.email || '').split('@')[1] || '';\n  const publicDomains = ['gmail.com', 'yahoo.com', 'hotmail.com', 'outlook.com', 'proton.me', 'icloud.com'];\n  \n  if (publicDomains.includes(emailDomain)) {\n    company = 'Individual / Personal';\n    enrichedFrom = 'inferred_personal';\n  } else {\n    // Format domain as company name: techstartup.io -> Techstartup.io\n    company = emailDomain.split('.')[0]\n      .replace(/-/g, ' ')\n      .replace(/\\b\\w/g, c => c.toUpperCase());\n    enrichedFrom = 'inferred_from_domain';\n  }\n}\n\n// Assign customer tier based on domain signals\nconst emailDomain = (item.email || '').split('@')[1] || '';\nconst enterpriseTlds = ['.com', '.org', '.io', '.co'];\nconst tier = ['gmail.com','yahoo.com','hotmail.com'].includes(emailDomain) ? 'SMB' : 'Enterprise';\n\nreturn [{\n  json: {\n    ...item,\n    company,\n    _enrichment: {\n      enrichedFrom,\n      emailDomain,\n      tier,\n      enrichedAt: new Date().toISOString()\n    }\n  }\n}];"
+      },
+      "id": "enrich-node",
+      "name": "Enrich Lead",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [860, 200]
+    },
+    {
+      "parameters": {
+        "jsCode": "// ─── Dead Letter: Store Failed Payload ───\nconst item = $input.first().json;\nreturn [{\n  json: {\n    name: item.name || '',\n    email: item.email || '',\n    company: item.company || '',\n    message: item.message || '',\n    urgency: item.urgency || '',\n    product: item.product || '',\n    error_reason: (item._validation.errors || []).join('; '),\n    failed_at: new Date().toISOString(),\n    raw_payload: JSON.stringify(item)\n  }\n}];"
+      },
+      "id": "dead-letter-prep",
+      "name": "Prepare Dead Letter",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [860, 420]
+    },
+    {
+      "parameters": {
+        "authentication": "serviceAccount",
+        "resource": "spreadsheet",
+        "operation": "appendOrUpdate",
+        "documentId": { "__rl": true, "value": "={{ $env.DEAD_LETTER_SHEET_ID }}", "mode": "id" },
+        "sheetName": { "__rl": true, "value": "DeadLetter", "mode": "name" },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Name": "={{ $json.name }}",
+            "Email": "={{ $json.email }}",
+            "Company": "={{ $json.company }}",
+            "Message": "={{ $json.message }}",
+            "Urgency": "={{ $json.urgency }}",
+            "Product": "={{ $json.product }}",
+            "ErrorReason": "={{ $json.error_reason }}",
+            "FailedAt": "={{ $json.failed_at }}",
+            "RawPayload": "={{ $json.raw_payload }}"
+          }
+        },
+        "matchingColumns": ["Email"],
+        "options": {}
+      },
+      "id": "dead-letter-sheet",
+      "name": "Store in Dead Letter Sheet",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4,
+      "position": [1080, 420]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={ \"status\": \"error\", \"message\": \"Validation failed\", \"errors\": {{ JSON.stringify($json._validation.errors) }} }",
+        "options": { "responseCode": 400 }
+      },
+      "id": "error-response",
+      "name": "Return 400 Error",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1,
+      "position": [1300, 420]
+    },
+    {
+      "parameters": {
+        "jsCode": "// ─── STEP 3: Store Lead Record with Idempotency ───\nconst item = $input.first().json;\nconst key = item._validation.idempotencyKey;\n\nreturn [{\n  json: {\n    idempotency_key: key,\n    name: item.name,\n    email: item.email,\n    company: item.company,\n    message: item.message,\n    urgency: item.urgency.toLowerCase(),\n    product: item.product,\n    tier: item._enrichment.tier,\n    email_domain: item._enrichment.emailDomain,\n    enriched_from: item._enrichment.enrichedFrom,\n    received_at: item._validation.receivedAt,\n    status: 'new'\n  }\n}];"
+      },
+      "id": "prepare-record",
+      "name": "Prepare Record",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [1080, 200]
+    },
+    {
+      "parameters": {
+        "authentication": "serviceAccount",
+        "resource": "spreadsheet",
+        "operation": "appendOrUpdate",
+        "documentId": { "__rl": true, "value": "={{ $env.LEADS_SHEET_ID }}", "mode": "id" },
+        "sheetName": { "__rl": true, "value": "Leads", "mode": "name" },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "IdempotencyKey": "={{ $json.idempotency_key }}",
+            "Name": "={{ $json.name }}",
+            "Email": "={{ $json.email }}",
+            "Company": "={{ $json.company }}",
+            "Message": "={{ $json.message }}",
+            "Urgency": "={{ $json.urgency }}",
+            "Product": "={{ $json.product }}",
+            "Tier": "={{ $json.tier }}",
+            "Status": "={{ $json.status }}",
+            "ReceivedAt": "={{ $json.received_at }}"
+          }
+        },
+        "matchingColumns": ["IdempotencyKey"],
+        "options": {}
+      },
+      "id": "store-google-sheets",
+      "name": "Store in Google Sheets (Idempotent)",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4,
+      "position": [1300, 200]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "string": [
+            {
+              "value1": "={{ $json.urgency }}",
+              "operation": "equals",
+              "value2": "high"
+            }
+          ]
+        }
+      },
+      "id": "urgency-route",
+      "name": "High or Normal Urgency?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 1,
+      "position": [1520, 200]
+    },
+    {
+      "parameters": {
+        "authentication": "oAuth2",
+        "resource": "message",
+        "operation": "post",
+        "channel": "={{ $env.SLACK_ALERT_CHANNEL }}",
+        "text": ":rotating_light: *HIGH URGENCY LEAD* :rotating_light:\n\n*Name:* {{ $json.name }}\n*Company:* {{ $json.company }}\n*Email:* {{ $json.email }}\n*Product:* {{ $json.product }}\n*Tier:* {{ $json.tier }}\n\n*Message:*\n{{ $json.message }}\n\n_Received: {{ $json.received_at }}_",
+        "otherOptions": {}
+      },
+      "id": "slack-alert",
+      "name": "Slack Alert — High Urgency",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2,
+      "position": [1740, 100]
+    },
+    {
+      "parameters": {
+        "authentication": "basicAuth",
+        "resource": "issue",
+        "operation": "create",
+        "project": "={{ $env.JIRA_PROJECT_KEY }}",
+        "summary": "=[HIGH] Support Request: {{ $json.product }} — {{ $json.company }}",
+        "issueType": "Support",
+        "additionalFields": {
+          "description": "**Lead Details**\n\nName: {{ $json.name }}\nEmail: {{ $json.email }}\nCompany: {{ $json.company }}\nTier: {{ $json.tier }}\nProduct: {{ $json.product }}\n\n**Message:**\n{{ $json.message }}\n\nReceived: {{ $json.received_at }}",
+          "priority": "High",
+          "labels": ["high-urgency", "lead", "{{ $json.product }}"]
+        }
+      },
+      "id": "jira-ticket",
+      "name": "Create Jira Ticket",
+      "type": "n8n-nodes-base.jira",
+      "typeVersion": 1,
+      "position": [1740, 240]
+    },
+    {
+      "parameters": {
+        "fromEmail": "={{ $env.FROM_EMAIL }}",
+        "toEmail": "={{ $json.email }}",
+        "subject": "We received your request — {{ $json.product }} Support",
+        "emailType": "html",
+        "message": "<html><body style=\"font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px;\">\n<h2>Hi {{ $json.name }},</h2>\n<p>Thank you for reaching out about <strong>{{ $json.product }}</strong>.</p>\n<p>We've received your message and a member of our team will get back to you within <strong>1 business day</strong>.</p>\n<blockquote style=\"background:#f5f5f5;padding:12px;border-left:4px solid #ccc;\">\n{{ $json.message }}\n</blockquote>\n<p>If your issue becomes urgent, reply to this email and mention <strong>URGENT</strong> in the subject line.</p>\n<p>Best regards,<br>The Support Team</p>\n</body></html>",
+        "options": {}
+      },
+      "id": "confirmation-email",
+      "name": "Send Confirmation Email",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2,
+      "position": [1740, 400]
+    },
+    {
+      "parameters": {
+        "authentication": "serviceAccount",
+        "resource": "spreadsheet",
+        "operation": "update",
+        "documentId": { "__rl": true, "value": "={{ $env.LEADS_SHEET_ID }}", "mode": "id" },
+        "sheetName": { "__rl": true, "value": "Leads", "mode": "name" },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "IdempotencyKey": "={{ $json.idempotency_key }}",
+            "Status": "confirmation_sent"
+          }
+        },
+        "matchingColumns": ["IdempotencyKey"],
+        "options": {}
+      },
+      "id": "update-status-normal",
+      "name": "Log Status — Normal",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4,
+      "position": [1960, 400]
+    },
+    {
+      "parameters": {
+        "authentication": "serviceAccount",
+        "resource": "spreadsheet",
+        "operation": "update",
+        "documentId": { "__rl": true, "value": "={{ $env.LEADS_SHEET_ID }}", "mode": "id" },
+        "sheetName": { "__rl": true, "value": "Leads", "mode": "name" },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "IdempotencyKey": "={{ $json.idempotency_key }}",
+            "Status": "escalated",
+            "JiraTicket": "={{ $('Create Jira Ticket').item.json.key }}"
+          }
+        },
+        "matchingColumns": ["IdempotencyKey"],
+        "options": {}
+      },
+      "id": "update-status-high",
+      "name": "Log Status — Escalated",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4,
+      "position": [1960, 200]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={ \"status\": \"ok\", \"message\": \"Lead received\", \"urgency\": \"{{ $('Urgency Route').item.json.urgency }}\" }",
+        "options": { "responseCode": 200 }
+      },
+      "id": "success-response",
+      "name": "Return 200 OK",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1,
+      "position": [2180, 300]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [{ "field": "cronExpression", "expression": "0 18 * * *" }]
+        }
+      },
+      "id": "daily-trigger",
+      "name": "Daily Digest Trigger — 6PM",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1,
+      "position": [200, 700]
+    },
+    {
+      "parameters": {
+        "authentication": "serviceAccount",
+        "resource": "spreadsheet",
+        "operation": "readRows",
+        "documentId": { "__rl": true, "value": "={{ $env.LEADS_SHEET_ID }}", "mode": "id" },
+        "sheetName": { "__rl": true, "value": "Leads", "mode": "name" },
+        "options": {}
+      },
+      "id": "read-all-leads",
+      "name": "Read All Leads",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4,
+      "position": [420, 700]
+    },
+    {
+      "parameters": {
+        "jsCode": "// ─── Daily Digest Aggregation ───\nconst leads = $input.all().map(i => i.json);\nconst today = new Date().toISOString().split('T')[0];\n\n// Count by urgency\nconst byUrgency = {};\nleads.forEach(l => {\n  const u = (l.Urgency || 'unknown').toLowerCase();\n  byUrgency[u] = (byUrgency[u] || 0) + 1;\n});\n\n// Count by product\nconst byProduct = {};\nleads.forEach(l => {\n  const p = l.Product || 'unknown';\n  byProduct[p] = (byProduct[p] || 0) + 1;\n});\n\n// Top 5 most recent leads (by ReceivedAt)\nconst sorted = [...leads].sort((a, b) => new Date(b.ReceivedAt || 0) - new Date(a.ReceivedAt || 0));\nconst top5 = sorted.slice(0, 5).map(l => ({\n  name: l.Name,\n  company: l.Company,\n  product: l.Product,\n  urgency: l.Urgency,\n  received: l.ReceivedAt\n}));\n\n// Format Slack message\nconst urgencyLines = Object.entries(byUrgency).map(([u, c]) => `• *${u}*: ${c}`).join('\\n');\nconst productLines = Object.entries(byProduct).sort((a,b) => b[1]-a[1]).slice(0,5).map(([p,c]) => `• ${p}: ${c}`).join('\\n');\nconst recentLines = top5.map((l,i) => `${i+1}. ${l.name} (${l.company}) — ${l.product} [${l.urgency}]`).join('\\n');\n\nconst digestMessage = `:bar_chart: *Daily Lead Digest — ${today}*\\n\\n` +\n  `*Total Leads Today:* ${leads.length}\\n\\n` +\n  `*By Urgency:*\\n${urgencyLines}\\n\\n` +\n  `*Top Products:*\\n${productLines}\\n\\n` +\n  `*5 Most Recent Leads:*\\n${recentLines}`;\n\nreturn [{ json: { digestMessage, total: leads.length, byUrgency, byProduct, top5, date: today } }];"
+      },
+      "id": "aggregate-digest",
+      "name": "Aggregate Daily Digest",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [640, 700]
+    },
+    {
+      "parameters": {
+        "authentication": "oAuth2",
+        "resource": "message",
+        "operation": "post",
+        "channel": "={{ $env.SLACK_DIGEST_CHANNEL }}",
+        "text": "={{ $json.digestMessage }}",
+        "otherOptions": {}
+      },
+      "id": "daily-digest-slack",
+      "name": "Post Daily Digest to Slack",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2,
+      "position": [860, 700]
+    }
+  ],
+  "connections": {
+    "Webhook — Lead Intake": { "main": [[{ "node": "Validate + Spam Check", "type": "main", "index": 0 }]] },
+    "Validate + Spam Check": { "main": [[{ "node": "Is Valid?", "type": "main", "index": 0 }]] },
+    "Is Valid?": {
+      "main": [
+        [{ "node": "Enrich Lead", "type": "main", "index": 0 }],
+        [{ "node": "Prepare Dead Letter", "type": "main", "index": 0 }]
+      ]
+    },
+    "Enrich Lead": { "main": [[{ "node": "Prepare Record", "type": "main", "index": 0 }]] },
+    "Prepare Dead Letter": { "main": [[{ "node": "Store in Dead Letter Sheet", "type": "main", "index": 0 }]] },
+    "Store in Dead Letter Sheet": { "main": [[{ "node": "Return 400 Error", "type": "main", "index": 0 }]] },
+    "Prepare Record": { "main": [[{ "node": "Store in Google Sheets (Idempotent)", "type": "main", "index": 0 }]] },
+    "Store in Google Sheets (Idempotent)": { "main": [[{ "node": "High or Normal Urgency?", "type": "main", "index": 0 }]] },
+    "High or Normal Urgency?": {
+      "main": [
+        [
+          { "node": "Slack Alert — High Urgency", "type": "main", "index": 0 },
+          { "node": "Create Jira Ticket", "type": "main", "index": 0 }
+        ],
+        [{ "node": "Send Confirmation Email", "type": "main", "index": 0 }]
+      ]
+    },
+    "Slack Alert — High Urgency": { "main": [[{ "node": "Log Status — Escalated", "type": "main", "index": 0 }]] },
+    "Create Jira Ticket": { "main": [[{ "node": "Log Status — Escalated", "type": "main", "index": 0 }]] },
+    "Send Confirmation Email": { "main": [[{ "node": "Log Status — Normal", "type": "main", "index": 0 }]] },
+    "Log Status — Escalated": { "main": [[{ "node": "Return 200 OK", "type": "main", "index": 0 }]] },
+    "Log Status — Normal": { "main": [[{ "node": "Return 200 OK", "type": "main", "index": 0 }]] },
+    "Daily Digest Trigger — 6PM": { "main": [[{ "node": "Read All Leads", "type": "main", "index": 0 }]] },
+    "Read All Leads": { "main": [[{ "node": "Aggregate Daily Digest", "type": "main", "index": 0 }]] },
+    "Aggregate Daily Digest": { "main": [[{ "node": "Post Daily Digest to Slack", "type": "main", "index": 0 }]] }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "saveManualExecutions": true,
+    "callerPolicy": "workflowsFromSameOwner",
+    "errorWorkflow": ""
+  },
+  "staticData": null,
+  "meta": { "templateCredsSetupCompleted": true },
+  "pinData": {},
+  "versionId": "1.0.0",
+  "triggerCount": 2,
+  "tags": ["lead-automation", "support", "n8n"]
+}

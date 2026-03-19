@@ -1,0 +1,14 @@
+{
+  "name": "Partial Logs \u2014 Missing DB log",
+  "description": "Only payments and order-service logs available. DB log is absent. Tests graceful degradation.",
+  "scenario": "partial_logs",
+  "missing_files": [
+    "logs/database.log"
+  ],
+  "expected_severity": "SEV1",
+  "expected_services": [
+    "payments-service",
+    "order-service"
+  ],
+  "notes": "Agent should still identify root cause from payments + chat evidence, even without DB log."
+}
